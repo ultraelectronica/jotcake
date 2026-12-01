@@ -5,6 +5,8 @@ from __future__ import annotations
 import os
 import secrets
 from datetime import datetime, timezone
+from hashlib import sha256
+from pathlib import Path
 from urllib.parse import urlsplit
 
 from flask import Flask, abort, request, session
@@ -86,10 +88,15 @@ def create_app(test_config: dict | None = None) -> Flask:
         MAX_NOTES_CHARS=_env_int("JOTCAKE_MAX_NOTES_CHARS", 1_000_000),
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
+        SESSION_COOKIE_NAME=None,
     )
     if test_config:
         app.config.update(test_config)
     app.config["DATABASE"] = str(app.config["DATABASE"])
+    if not app.config.get("SESSION_COOKIE_NAME"):
+        database = Path(app.config["DATABASE"]).expanduser().resolve()
+        digest = sha256(str(database).encode("utf-8")).hexdigest()[:12]
+        app.config["SESSION_COOKIE_NAME"] = f"jotcake_session_{digest}"
 
     db.init_app(app)
     if not app.config.get("SECRET_KEY"):

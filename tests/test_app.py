@@ -128,15 +128,17 @@ class JotcakeAppTests(unittest.TestCase):
         first = self._make_app(SECRET_KEY=None)
         first_client = first.test_client()
         token = self._csrf(first_client, "/entries/new")
-        session_cookie = first_client.get_cookie("session")
+        cookie_name = first.config["SESSION_COOKIE_NAME"]
+        session_cookie = first_client.get_cookie(cookie_name)
         self.assertIsNotNone(session_cookie)
         self.assertTrue(first.config["SECRET_KEY"])
 
         restarted = self._make_app(SECRET_KEY=None)
         self.assertEqual(restarted.config["SECRET_KEY"], first.config["SECRET_KEY"])
+        self.assertEqual(restarted.config["SESSION_COOKIE_NAME"], cookie_name)
 
         restarted_client = restarted.test_client()
-        restarted_client.set_cookie("session", session_cookie.value)
+        restarted_client.set_cookie(cookie_name, session_cookie.value)
         response = restarted_client.post(
             "/entries",
             data={
@@ -150,6 +152,17 @@ class JotcakeAppTests(unittest.TestCase):
         self.assertEqual(response.status_code, 302)
         page = restarted_client.get(response.headers["Location"])
         self.assertIn("Survives restart", page.get_data(as_text=True))
+
+    def test_session_cookie_name_is_scoped_to_the_library(self):
+        other_db = Path(self.temp_dir.name) / "other-library.sqlite3"
+        other = self._make_app(DATABASE=str(other_db))
+
+        cookie_name = self.app.config["SESSION_COOKIE_NAME"]
+        other_cookie_name = other.config["SESSION_COOKIE_NAME"]
+
+        self.assertTrue(cookie_name.startswith("jotcake_session_"))
+        self.assertNotEqual(cookie_name, "session")
+        self.assertNotEqual(cookie_name, other_cookie_name)
 
     def test_upload_markdown_uses_filename_for_title(self):
         response = self._create(
