@@ -263,6 +263,23 @@ class JotcakeAppTests(unittest.TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertIn("http:// or https://", response.get_data(as_text=True))
 
+    def test_import_rejects_oversized_fields(self):
+        cases = (
+            ("title", "x" * 301, "Titles are limited to 300 characters."),
+            ("tags", "x" * 501, "Tags are limited to 500 characters."),
+            (
+                "source_url",
+                "https://example.com/" + "x" * 2000,
+                "Source URLs are limited to 2000 characters.",
+            ),
+        )
+
+        for field, value, message in cases:
+            with self.subTest(field=field):
+                response = self._create(**{field: value})
+                self.assertEqual(response.status_code, 400)
+                self.assertIn(message, response.get_data(as_text=True))
+
     def test_import_rejects_oversized_source(self):
         app = self._make_app(MAX_SOURCE_CHARS=20)
         client = app.test_client()
