@@ -8,6 +8,12 @@ KIND_LABELS = {
     "reading": "Reading",
 }
 
+KIND_DESCRIPTIONS = {
+    "meeting": "Decisions and actions",
+    "lecture": "Concepts and questions",
+    "reading": "Summary and takeaways",
+}
+
 _NOTE_TEMPLATES = {
     "meeting": (
         "## Summary\n"

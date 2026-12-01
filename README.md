@@ -78,3 +78,7 @@ Tests use temporary SQLite files and Flask's test client. They do not need a key
 - Only import material you are allowed to send to an external service later, since Phase 2 will send a source only when you press its generate button.
 
 See [PROJECT_PLAN.md](PROJECT_PLAN.md) for the full scope and later phases.
+
+## Credits
+
+The interface uses [Questrial](https://github.com/googlefonts/questrial), bundled locally under the SIL Open Font License. The license text is in `src/jotcake/static/fonts/OFL.txt`.

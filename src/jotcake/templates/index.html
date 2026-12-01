@@ -1,59 +1,77 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
 {% block title %}Library · Jotcake{% endblock %}
 
 {% block content %}
 <div class="page-head">
-  <div>
-    <p class="eyebrow">Library</p>
-    <h1>Your notes</h1>
-    <p class="lede">Search titles, tags, source text, and saved notes.</p>
+  <div class="page-heading">
+    <h1>Library</h1>
+    <p class="lede">{% if entries or query %}Search titles, tags, source text, and saved notes.{% else %}A local notebook for transcripts, lectures, and reading.{% endif %}</p>
   </div>
-  <a class="button" href="{{ url_for('main.new_entry') }}">Import source</a>
 </div>
 
-<form class="search-bar" method="get" action="{{ url_for('main.index') }}" role="search">
-  <label class="sr-only" for="q">Search the library</label>
-  <input id="q" name="q" type="search" value="{{ query }}" placeholder="Search everything" autocomplete="off">
-  <button class="button" type="submit">Search</button>
-  {% if query %}<a class="clear-link" href="{{ url_for('main.index') }}">Clear</a>{% endif %}
-</form>
+{% if entries or query %}
+  <form class="search-form" method="get" action="{{ url_for('main.index') }}" role="search">
+    <div class="search-field">
+      {{ icon("search", 17) }}
+      <label class="sr-only" for="q">Search the library</label>
+      <input id="q" name="q" type="search" value="{{ query }}" placeholder="Search titles, tags, and notes" autocomplete="off">
+      {% if query %}
+        <a class="search-clear" href="{{ url_for('main.index') }}" aria-label="Clear search">{{ icon("x", 15) }}</a>
+      {% endif %}
+    </div>
+    <button class="button" type="submit">Search</button>
+  </form>
+{% endif %}
 
-{% if query %}
-  <p class="result-count">{{ entries|length }} result{% if entries|length != 1 %}s{% endif %} for &ldquo;{{ query }}&rdquo;</p>
+{% if query or entries %}
+  <div class="list-meta">
+    <p role="status">
+      {% if query %}
+        {{ entries|length }} result{% if entries|length != 1 %}s{% endif %} for &ldquo;{{ query }}&rdquo;
+      {% else %}
+        {{ entries|length }} {% if entries|length == 1 %}entry{% else %}entries{% endif %}
+      {% endif %}
+    </p>
+    {% if entries %}<p class="list-order">Newest first</p>{% endif %}
+  </div>
 {% endif %}
 
 {% if entries %}
   <ul class="entry-list">
     {% for entry in entries %}
-      <li class="entry-card">
-        <div class="entry-card-main">
+      <li class="entry-row">
+        <div class="entry-main">
           <a class="entry-title" href="{{ url_for('main.view_entry', entry_id=entry.id) }}">{{ entry.title }}</a>
-          <div class="entry-meta">
-            <span class="badge">{{ kind_labels[entry.kind] }}</span>
-            <span>Updated {{ entry.updated_at|localtime }}</span>
+          <div class="entry-sub">
+            <span class="kind-badge" data-kind="{{ entry.kind }}">
+              <span class="kind-dot" aria-hidden="true"></span>{{ kind_labels[entry.kind] }}
+            </span>
+            {% if entry.tags %}
+              <ul class="tag-list" aria-label="Tags">
+                {% for tag in entry.tags.split(',') if tag.strip() %}
+                  <li><span aria-hidden="true">#</span>{{ tag.strip() }}</li>
+                {% endfor %}
+              </ul>
+            {% endif %}
           </div>
-          {% if entry.tags %}
-            <ul class="tag-list" aria-label="Tags">
-              {% for tag in entry.tags.split(',') if tag.strip() %}
-                <li>{{ tag.strip() }}</li>
-              {% endfor %}
-            </ul>
-          {% endif %}
         </div>
-        <a class="entry-open" href="{{ url_for('main.view_entry', entry_id=entry.id) }}" aria-label="Open {{ entry.title }}">Open</a>
+        <time class="entry-date" datetime="{{ entry.updated_at }}" title="Updated {{ entry.updated_at|localtime }}">Updated {{ entry.updated_at|humandate }}</time>
+        <a class="entry-open" href="{{ url_for('main.view_entry', entry_id=entry.id) }}" aria-label="Open {{ entry.title }}">{{ icon("arrow-up-right", 16) }}</a>
       </li>
     {% endfor %}
   </ul>
 {% else %}
   <section class="empty-state">
+    {{ icon("file-text", 26) }}
     {% if query %}
       <h2>No matches</h2>
-      <p>Try a shorter phrase, or search a tag or title.</p>
-      <a class="button secondary" href="{{ url_for('main.index') }}">Show all entries</a>
+      <p>Nothing in the library matches &ldquo;{{ query }}&rdquo;. Try a shorter phrase or a different tag.</p>
+      <a class="button button-secondary" href="{{ url_for('main.index') }}">Clear search</a>
     {% else %}
       <h2>The library is empty</h2>
-      <p>Import a transcript, lecture notes, or article to start your first entry.</p>
-      <a class="button" href="{{ url_for('main.new_entry') }}">Import source</a>
+      <p>Import a transcript, lecture, or article to start.</p>
+      <a class="button" href="{{ url_for('main.new_entry') }}">{{ icon("plus", 15) }} Create your first entry</a>
     {% endif %}
   </section>
 {% endif %}

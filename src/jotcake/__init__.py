@@ -10,9 +10,24 @@ from urllib.parse import urlsplit
 from flask import Flask, abort, request, session
 
 from . import db
-from .notes import KIND_LABELS
+from .notes import KIND_DESCRIPTIONS, KIND_LABELS
 
 __all__ = ["create_app"]
+
+_MONTHS = (
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec",
+)
 
 _CSP = (
     "default-src 'self'; "
@@ -47,6 +62,19 @@ def _localtime(value: str) -> str:
     return parsed.astimezone().strftime("%Y-%m-%d %H:%M")
 
 
+def _humandate(value: str) -> str:
+    if not value:
+        return ""
+    try:
+        parsed = datetime.fromisoformat(value)
+    except (TypeError, ValueError):
+        return value
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    local = parsed.astimezone()
+    return f"{_MONTHS[local.month - 1]} {local.day}, {local.year}"
+
+
 def create_app(test_config: dict | None = None) -> Flask:
     app = Flask(__name__)
     app.config.from_mapping(
@@ -69,6 +97,7 @@ def create_app(test_config: dict | None = None) -> Flask:
     app.register_blueprint(bp)
 
     app.add_template_filter(_localtime, "localtime")
+    app.add_template_filter(_humandate, "humandate")
 
     def csrf_token() -> str:
         token = session.get("csrf_token")
@@ -81,7 +110,10 @@ def create_app(test_config: dict | None = None) -> Flask:
 
     @app.context_processor
     def inject_globals():
-        return {"kind_labels": KIND_LABELS}
+        return {
+            "kind_labels": KIND_LABELS,
+            "kind_descriptions": KIND_DESCRIPTIONS,
+        }
 
     @app.before_request
     def protect_requests():
