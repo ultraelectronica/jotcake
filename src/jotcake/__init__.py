@@ -94,6 +94,8 @@ def create_app(test_config: dict | None = None) -> Flask:
         app.config.update(test_config)
     app.config["DATABASE"] = str(app.config["DATABASE"])
     if not app.config.get("SESSION_COOKIE_NAME"):
+        # Browsers scope cookies by host, not port, so separate libraries on
+        # 127.0.0.1 need distinct cookie names to avoid clobbering each other.
         database = Path(app.config["DATABASE"]).expanduser().resolve()
         digest = sha256(str(database).encode("utf-8")).hexdigest()[:12]
         app.config["SESSION_COOKIE_NAME"] = f"jotcake_session_{digest}"
