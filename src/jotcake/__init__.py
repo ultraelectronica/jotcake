@@ -143,7 +143,8 @@ def create_app(test_config: dict | None = None) -> Flask:
     @app.after_request
     def add_security_headers(response):
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
-        response.headers.setdefault("Referrer-Policy", "no-referrer")
+        # Keep local form origins intact without sending referrers off-site.
+        response.headers.setdefault("Referrer-Policy", "same-origin")
         response.headers.setdefault("X-Frame-Options", "DENY")
         response.headers.setdefault("Content-Security-Policy", _CSP)
         if response.mimetype in {"text/html", "text/markdown"}:

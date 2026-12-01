@@ -541,7 +541,7 @@ class JotcakeAppTests(unittest.TestCase):
 
         self.assertEqual(response.headers["X-Content-Type-Options"], "nosniff")
         self.assertEqual(response.headers["X-Frame-Options"], "DENY")
-        self.assertEqual(response.headers["Referrer-Policy"], "no-referrer")
+        self.assertEqual(response.headers["Referrer-Policy"], "same-origin")
         self.assertEqual(response.headers["Cache-Control"], "no-store")
         self.assertIn("default-src 'self'", response.headers["Content-Security-Policy"])
 
