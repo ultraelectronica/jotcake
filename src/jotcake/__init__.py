@@ -139,7 +139,13 @@ def create_app(test_config: dict | None = None) -> Flask:
 
         expected = session.get("csrf_token")
         supplied = request.form.get("csrf_token") or request.headers.get("X-CSRF-Token", "")
-        if not expected or not supplied or not secrets.compare_digest(expected, supplied):
+        try:
+            token_ok = bool(expected) and bool(supplied) and secrets.compare_digest(
+                expected.encode("utf-8"), supplied.encode("utf-8")
+            )
+        except (AttributeError, UnicodeError):
+            token_ok = False
+        if not token_ok:
             abort(400, description="Your form session expired. Reload the page and try again.")
         return None
 

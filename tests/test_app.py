@@ -568,6 +568,25 @@ class JotcakeAppTests(unittest.TestCase):
             "The library is empty", self.client.get("/").get_data(as_text=True)
         )
 
+    def test_malformed_csrf_token_is_rejected_without_a_server_error(self):
+        self._csrf(self.client, "/entries/new")
+
+        response = self.client.post(
+            "/entries",
+            data={
+                "csrf_token": "é",
+                "kind": "meeting",
+                "title": "Malformed token",
+                "source_text": "Should not be stored.",
+            },
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("form session expired", response.get_data(as_text=True))
+        self.assertIn(
+            "The library is empty", self.client.get("/").get_data(as_text=True)
+        )
+
     def test_cross_origin_writes_are_blocked_even_with_a_valid_token(self):
         token = self._csrf(self.client, "/entries/new")
 
