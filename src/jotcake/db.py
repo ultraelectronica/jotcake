@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import secrets
 import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
@@ -24,6 +25,11 @@ CREATE TABLE IF NOT EXISTS entries (
 
 CREATE INDEX IF NOT EXISTS entries_updated_at_idx
     ON entries (updated_at DESC, id DESC);
+
+CREATE TABLE IF NOT EXISTS settings (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+);
 """
 
 _LIST_COLUMNS = "id, kind, title, tags, source_url, created_at, updated_at"
@@ -66,6 +72,41 @@ def init_app(app) -> None:
     app.config["DATABASE"] = str(database)
     init_db(database)
     app.teardown_appcontext(close_db)
+
+
+def get_or_create_secret(path: str | Path) -> str:
+    """Return a stable local session secret, creating one on first use.
+
+    Keeping the secret in the database lets an open form keep its CSRF token
+    after the server restarts. The database is already the private local store.
+    """
+    if str(path) == ":memory:":
+        return secrets.token_hex(32)
+
+    connection = connect(path)
+    try:
+        row = connection.execute(
+            "SELECT value FROM settings WHERE key = 'session_secret'"
+        ).fetchone()
+        if row is not None and row["value"]:
+            return str(row["value"])
+
+        candidate = secrets.token_hex(32)
+        connection.execute(
+            "INSERT OR IGNORE INTO settings (key, value) VALUES ('session_secret', ?)",
+            (candidate,),
+        )
+        connection.commit()
+        row = connection.execute(
+            "SELECT value FROM settings WHERE key = 'session_secret'"
+        ).fetchone()
+        if row is not None and row["value"]:
+            return str(row["value"])
+        return candidate
+    except sqlite3.Error:
+        return secrets.token_hex(32)
+    finally:
+        connection.close()
 
 
 def get_db() -> sqlite3.Connection:

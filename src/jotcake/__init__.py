@@ -77,8 +77,9 @@ def _humandate(value: str) -> str:
 
 def create_app(test_config: dict | None = None) -> Flask:
     app = Flask(__name__)
+    configured_secret = os.environ.get("JOTCAKE_SECRET", "").strip()
     app.config.from_mapping(
-        SECRET_KEY=os.environ.get("JOTCAKE_SECRET") or secrets.token_hex(32),
+        SECRET_KEY=configured_secret or None,
         DATABASE=str(db.default_db_path()),
         MAX_CONTENT_LENGTH=16 * 1024 * 1024,
         MAX_SOURCE_CHARS=_env_int("JOTCAKE_MAX_SOURCE_CHARS", 1_000_000),
@@ -91,6 +92,8 @@ def create_app(test_config: dict | None = None) -> Flask:
     app.config["DATABASE"] = str(app.config["DATABASE"])
 
     db.init_app(app)
+    if not app.config.get("SECRET_KEY"):
+        app.config["SECRET_KEY"] = db.get_or_create_secret(app.config["DATABASE"])
 
     from .views import bp
 

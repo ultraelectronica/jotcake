@@ -124,6 +124,33 @@ class JotcakeAppTests(unittest.TestCase):
         ).get_data(as_text=True)
         self.assertIn("Weekly sync", found)
 
+    def test_generated_session_secret_and_csrf_survive_restart(self):
+        first = self._make_app(SECRET_KEY=None)
+        first_client = first.test_client()
+        token = self._csrf(first_client, "/entries/new")
+        session_cookie = first_client.get_cookie("session")
+        self.assertIsNotNone(session_cookie)
+        self.assertTrue(first.config["SECRET_KEY"])
+
+        restarted = self._make_app(SECRET_KEY=None)
+        self.assertEqual(restarted.config["SECRET_KEY"], first.config["SECRET_KEY"])
+
+        restarted_client = restarted.test_client()
+        restarted_client.set_cookie("session", session_cookie.value)
+        response = restarted_client.post(
+            "/entries",
+            data={
+                "csrf_token": token,
+                "kind": "meeting",
+                "title": "Survives restart",
+                "source_text": "A note kept open across a restart.",
+            },
+        )
+
+        self.assertEqual(response.status_code, 302)
+        page = restarted_client.get(response.headers["Location"])
+        self.assertIn("Survives restart", page.get_data(as_text=True))
+
     def test_upload_markdown_uses_filename_for_title(self):
         response = self._create(
             kind="reading",
