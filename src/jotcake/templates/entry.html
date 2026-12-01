@@ -3,6 +3,7 @@
 {% block title %}{{ entry.title }} · Jotcake{% endblock %}
 
 {% block content %}
+<a class="back-link" href="{{ url_for('main.index') }}">{{ icon("arrow-left", 15) }} Library</a>
 <div class="page-head entry-head">
   <div class="page-heading">
     <h1>{{ entry.title }}</h1>
@@ -16,22 +17,16 @@
       <span>Updated <time datetime="{{ entry.updated_at }}">{{ entry.updated_at|humandate }}</time></span>
     </p>
   </div>
-  <div class="head-actions">
-    <a class="button button-secondary" href="{{ url_for('main.export_entry', entry_id=entry.id) }}">{{ icon("download", 15) }} Download .md</a>
-    <a class="button button-ghost" href="{{ url_for('main.index') }}">{{ icon("arrow-left", 15) }} Library</a>
-  </div>
+  <a class="button button-secondary" href="{{ url_for('main.export_entry', entry_id=entry.id) }}">{{ icon("download", 15) }} Download .md</a>
 </div>
 
 <div class="workspace">
   <section class="panel source-panel" aria-labelledby="source-heading">
     <div class="panel-head">
-      <div>
-        <h2 id="source-heading">Source</h2>
-        <p class="panel-sub">Original text, unchanged</p>
-      </div>
-      <span class="panel-note">Read only</span>
+      <h2 id="source-heading">Source</h2>
+      <span class="panel-note">Read-only</span>
     </div>
-    <div class="source-body">
+    <div class="source-body" tabindex="0" role="region" aria-label="Original source text">
       {% if entry.source_url %}
         <p class="source-url">
           {{ icon("external-link", 14) }}
@@ -47,11 +42,7 @@
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
       <div class="panel-head">
-        <div>
-          <h2 id="notes-heading">Notes</h2>
-          <p class="panel-sub">Markdown, saved when you choose</p>
-        </div>
-        <span class="panel-note">Markdown</span>
+        <h2 id="notes-heading">Notes</h2>
       </div>
 
       <div class="editor-form">
@@ -73,13 +64,12 @@
 
         <div class="field">
           <label for="notes">Markdown notes</label>
-          <textarea id="notes" name="notes" rows="24" spellcheck="true" aria-describedby="notes-help">{{ form["notes"] }}</textarea>
-          <p class="help" id="notes-help">Saving replaces the stored notes. The source on the left is never changed.</p>
+          <textarea id="notes" name="notes" rows="15" spellcheck="true" aria-describedby="notes-help">{{ form["notes"] }}</textarea>
+          <p class="help" id="notes-help">Changes aren’t saved automatically.</p>
         </div>
-
-        <div class="form-actions editor-actions">
-          <button class="button" type="submit">Save notes</button>
-        </div>
+      </div>
+      <div class="editor-actions">
+        <button class="button" type="submit">Save notes</button>
       </div>
     </form>
   </section>

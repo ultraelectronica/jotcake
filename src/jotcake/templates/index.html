@@ -6,7 +6,7 @@
 <div class="page-head">
   <div class="page-heading">
     <h1>Library</h1>
-    <p class="lede">{% if entries or query %}Search titles, tags, source text, and saved notes.{% else %}A local notebook for transcripts, lectures, and reading.{% endif %}</p>
+    <p class="lede">Transcripts, reading material, and notes.</p>
   </div>
 </div>
 
@@ -15,12 +15,12 @@
     <div class="search-field">
       {{ icon("search", 17) }}
       <label class="sr-only" for="q">Search the library</label>
-      <input id="q" name="q" type="search" value="{{ query }}" placeholder="Search titles, tags, and notes" autocomplete="off">
+      <input id="q" name="q" type="search" value="{{ query }}" placeholder="Search entries" autocomplete="off">
       {% if query %}
         <a class="search-clear" href="{{ url_for('main.index') }}" aria-label="Clear search">{{ icon("x", 15) }}</a>
       {% endif %}
     </div>
-    <button class="button" type="submit">Search</button>
+    <button class="button button-secondary" type="submit">Search</button>
   </form>
 {% endif %}
 
@@ -33,37 +33,38 @@
         {{ entries|length }} {% if entries|length == 1 %}entry{% else %}entries{% endif %}
       {% endif %}
     </p>
-    {% if entries %}<p class="list-order">Newest first</p>{% endif %}
+    {% if entries %}<p class="list-order">Recently updated</p>{% endif %}
   </div>
 {% endif %}
 
 {% if entries %}
-  <ul class="entry-list">
+  <ul class="entry-list" role="list">
     {% for entry in entries %}
-      <li class="entry-row">
-        <div class="entry-main">
-          <a class="entry-title" href="{{ url_for('main.view_entry', entry_id=entry.id) }}">{{ entry.title }}</a>
-          <div class="entry-sub">
-            <span class="kind-badge" data-kind="{{ entry.kind }}">
-              <span class="kind-dot" aria-hidden="true"></span>{{ kind_labels[entry.kind] }}
-            </span>
-            {% if entry.tags %}
-              <ul class="tag-list" aria-label="Tags">
-                {% for tag in entry.tags.split(',') if tag.strip() %}
-                  <li><span aria-hidden="true">#</span>{{ tag.strip() }}</li>
-                {% endfor %}
-              </ul>
-            {% endif %}
+      <li>
+        <a class="entry-row" href="{{ url_for('main.view_entry', entry_id=entry.id) }}" aria-labelledby="entry-title-{{ entry.id }}">
+          <div class="entry-main">
+            <span class="entry-title" id="entry-title-{{ entry.id }}">{{ entry.title }}</span>
+            <div class="entry-sub">
+              <span class="kind-badge" data-kind="{{ entry.kind }}">
+                <span class="kind-dot" aria-hidden="true"></span>{{ kind_labels[entry.kind] }}
+              </span>
+              {% if entry.tags %}
+                <ul class="tag-list" aria-label="Tags">
+                  {% for tag in entry.tags.split(',') if tag.strip() %}
+                    <li><span aria-hidden="true">#</span>{{ tag.strip() }}</li>
+                  {% endfor %}
+                </ul>
+              {% endif %}
+            </div>
           </div>
-        </div>
-        <time class="entry-date" datetime="{{ entry.updated_at }}" title="Updated {{ entry.updated_at|localtime }}">Updated {{ entry.updated_at|humandate }}</time>
-        <a class="entry-open" href="{{ url_for('main.view_entry', entry_id=entry.id) }}" aria-label="Open {{ entry.title }}">{{ icon("arrow-up-right", 16) }}</a>
+          <time class="entry-date" datetime="{{ entry.updated_at }}" title="Updated {{ entry.updated_at|localtime }}">{{ entry.updated_at|humandate }}</time>
+          {{ icon("arrow-right", 16) }}
+        </a>
       </li>
     {% endfor %}
   </ul>
 {% else %}
   <section class="empty-state">
-    {{ icon("file-text", 26) }}
     {% if query %}
       <h2>No matches</h2>
       <p>Nothing in the library matches &ldquo;{{ query }}&rdquo;. Try a shorter phrase or a different tag.</p>

@@ -1,24 +1,21 @@
 {% extends "base.html" %}
-{% from "_icons.html" import icon %}
 {% block title %}New entry · Jotcake{% endblock %}
+{% block page_class %} page-form{% endblock %}
 
 {% block content %}
 <div class="page-head">
   <div class="page-heading">
     <h1>New entry</h1>
-    <p class="lede">Bring in a transcript, lecture, or article. The original is saved first; your notes start from a short Markdown outline.</p>
+    <p class="lede">Import the original text and start a Markdown outline.</p>
   </div>
-  <a class="button button-ghost" href="{{ url_for('main.index') }}">{{ icon("arrow-left", 15) }} Back to library</a>
 </div>
 
-<div class="import-layout">
-  <form class="panel form-panel" method="post" action="{{ url_for('main.create_entry') }}" enctype="multipart/form-data">
+<form class="panel form-panel" method="post" action="{{ url_for('main.create_entry') }}" enctype="multipart/form-data">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
     <section class="form-section">
       <div class="section-head">
         <h2>Details</h2>
-        <p>How this entry will appear in the library.</p>
       </div>
 
       <fieldset class="kind-field">
@@ -26,11 +23,11 @@
         <div class="kind-options">
           {% for value, label in kinds.items() %}
             <label class="kind-option">
-              <input type="radio" name="kind" value="{{ value }}"{% if form["kind"] == value %} checked{% endif %} required>
               <span class="kind-option-body">
                 <span class="kind-option-name"><span class="kind-dot" data-kind="{{ value }}" aria-hidden="true"></span>{{ label }}</span>
                 <span class="kind-option-desc">{{ kind_descriptions[value] }}</span>
               </span>
+              <input type="radio" name="kind" value="{{ value }}"{% if form["kind"] == value %} checked{% endif %} required>
             </label>
           {% endfor %}
         </div>
@@ -48,7 +45,7 @@
       </div>
 
       <div class="field">
-        <label for="source_url">Source URL <span class="optional">optional, saved as a reference</span></label>
+        <label for="source_url">Source URL <span class="optional">optional, not fetched</span></label>
         <input id="source_url" name="source_url" type="url" maxlength="2000" value="{{ form['source_url'] }}" placeholder="https://example.com/article" autocomplete="off">
       </div>
     </section>
@@ -61,15 +58,15 @@
 
       <div class="field">
         <label for="source_text">Paste text</label>
-        <textarea id="source_text" name="source_text" rows="14" placeholder="Paste the transcript or article here.">{{ form["source_text"] }}</textarea>
+        <textarea id="source_text" name="source_text" rows="7" placeholder="Paste the transcript or article here.">{{ form["source_text"] }}</textarea>
       </div>
 
       <div class="or-divider"><span>or</span></div>
 
       <div class="field">
         <label for="source_file">Upload a file</label>
-        <input id="source_file" name="source_file" type="file" accept=".txt,.md,text/plain,text/markdown">
-        <p class="help">UTF-8 only. Up to {{ "{:,}".format(max_source_chars) }} characters. The source is saved as plain text.</p>
+        <input id="source_file" name="source_file" type="file" accept=".txt,.md,text/plain,text/markdown" aria-describedby="file-help">
+        <p class="help" id="file-help">UTF-8 .txt or .md, up to {{ "{:,}".format(max_source_chars) }} characters.</p>
       </div>
     </section>
 
@@ -77,33 +74,5 @@
       <button class="button" type="submit">Save entry</button>
       <a class="button button-ghost" href="{{ url_for('main.index') }}">Cancel</a>
     </div>
-  </form>
-
-  <aside class="import-aside">
-    <h2>What happens next</h2>
-    <ul class="trust-list">
-      <li>
-        {{ icon("database", 18) }}
-        <div>
-          <strong>Saved locally first</strong>
-          <p>The source goes into your SQLite library on this computer.</p>
-        </div>
-      </li>
-      <li>
-        {{ icon("shield", 18) }}
-        <div>
-          <strong>No network request</strong>
-          <p>Jotcake does not fetch the source URL or send your text anywhere.</p>
-        </div>
-      </li>
-      <li>
-        {{ icon("file-text", 18) }}
-        <div>
-          <strong>Notes start simple</strong>
-          <p>You get a short outline based on the kind you choose.</p>
-        </div>
-      </li>
-    </ul>
-  </aside>
-</div>
+</form>
 {% endblock %}

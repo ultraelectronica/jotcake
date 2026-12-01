@@ -4,8 +4,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#f6f6f3">
+  <meta name="color-scheme" content="only dark">
+  <meta name="theme-color" content="#191816">
   <meta name="description" content="Jotcake is a local notebook for transcripts, reading, and notes.">
   <title>{% block title %}Jotcake{% endblock %}</title>
   <link rel="preload" href="{{ url_for('static', filename='fonts/questrial-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
@@ -18,14 +18,13 @@
     <div class="header-inner">
       <a class="brand" href="{{ url_for('main.index') }}">Jotcake<span class="brand-dot" aria-hidden="true">.</span></a>
       <nav class="site-nav" aria-label="Primary">
-        <span class="local-status"><span class="status-dot" aria-hidden="true"></span>Local only</span>
         <a class="nav-link" href="{{ url_for('main.index') }}"{% if request.endpoint == 'main.index' %} aria-current="page"{% endif %}>Library</a>
-        <a class="button button-sm" href="{{ url_for('main.new_entry') }}"{% if request.endpoint == 'main.new_entry' %} aria-current="page"{% endif %}>{{ icon("plus", 15) }}<span>New entry</span></a>
+        <a class="button button-secondary button-sm" href="{{ url_for('main.new_entry') }}"{% if request.endpoint in ('main.new_entry', 'main.create_entry') %} aria-current="page"{% endif %}>{{ icon("plus", 15) }}<span>New entry</span></a>
       </nav>
     </div>
   </header>
 
-  <main id="main" class="page" tabindex="-1">
+  <main id="main" class="page{% block page_class %}{% endblock %}" tabindex="-1">
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% if messages %}
         <ul class="flashes" aria-label="Messages">
@@ -44,8 +43,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <p>Jotcake keeps your notes on this computer.</p>
-      <p class="footer-meta"><span class="status-dot" aria-hidden="true"></span>No account, no sync</p>
+      <p>Stored on this computer only.</p>
     </div>
   </footer>
 </body>

@@ -481,6 +481,26 @@ class JotcakeAppTests(unittest.TestCase):
 
     # Write protection and rendering
 
+    def test_pages_declare_a_dark_only_color_scheme(self):
+        entry_id = self._entry_id(self._create())
+        for path in ("/", "/entries/new", f"/entries/{entry_id}", "/entries/999999"):
+            with self.subTest(path=path):
+                html = self.client.get(path).get_data(as_text=True)
+                self.assertIn('<meta name="color-scheme" content="only dark">', html)
+
+        with self.client.get("/static/style.css") as stylesheet:
+            self.assertIn("color-scheme: only dark;", stylesheet.get_data(as_text=True))
+
+    def test_library_entry_has_one_link(self):
+        entry_id = self._entry_id(self._create(title="Weekly sync", tags="planning"))
+
+        index = self.client.get("/").get_data(as_text=True)
+
+        self.assertEqual(index.count(f'href="/entries/{entry_id}"'), 1)
+        self.assertIn(f'aria-labelledby="entry-title-{entry_id}"', index)
+        self.assertIn(f'id="entry-title-{entry_id}">Weekly sync</span>', index)
+        self.assertIn("planning", index)
+
     def test_writes_require_csrf_token(self):
         response = self._create(include_token=False, source_text="No token")
 
