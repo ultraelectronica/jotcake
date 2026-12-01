@@ -24,7 +24,7 @@
           {% for value, label in kinds.items() %}
             <label class="kind-option">
               <span class="kind-option-body">
-                <span class="kind-option-name"><span class="kind-dot" data-kind="{{ value }}" aria-hidden="true"></span>{{ label }}</span>
+                <span class="kind-option-name">{{ label }}</span>
                 <span class="kind-option-desc">{{ kind_descriptions[value] }}</span>
               </span>
               <input type="radio" name="kind" value="{{ value }}"{% if form["kind"] == value %} checked{% endif %} required>

@@ -14,29 +14,20 @@
   --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 
-  --background: #191816;
-  --surface: #211f1d;
-  --surface-subtle: #2b2724;
-  --surface-inset: #1b1a18;
-  --foreground: #f4eee7;
-  --muted: #bcb2a7;
-  --faint: #a19588;
-  --border: #3b3530;
-  --border-strong: #796d62;
+  --background: #151515;
+  --surface: #1e1e1e;
+  --surface-subtle: #272727;
+  --surface-inset: #181818;
+  --foreground: #f2f2f2;
+  --muted: #b6b6b6;
+  --faint: #999999;
+  --border: #353535;
+  --border-strong: #777777;
 
-  --accent: #e7aa87;
-  --accent-soft: #372821;
-  --primary-hover: #f3bc9a;
-  --primary-foreground: #261b16;
-
-  --success: #a8c5a1;
-  --success-soft: #242e25;
-  --danger: #efaba1;
-  --danger-soft: #352523;
-
-  --meeting: #d4ac72;
-  --lecture: #93afb8;
-  --reading: #a3b593;
+  --accent: #e2e2e2;
+  --accent-soft: #303030;
+  --primary-hover: #ffffff;
+  --primary-foreground: #151515;
 
   --radius-lg: 8px;
   --radius-sm: 5px;
@@ -71,8 +62,8 @@ body {
 }
 
 ::selection {
-  background: var(--accent-soft);
-  color: var(--foreground);
+  background: var(--accent);
+  color: var(--primary-foreground);
 }
 
 * {
@@ -661,21 +652,6 @@ input[type="radio"] {
   background: var(--faint);
 }
 
-.kind-badge[data-kind="meeting"] .kind-dot,
-.kind-dot[data-kind="meeting"] {
-  background: var(--meeting);
-}
-
-.kind-badge[data-kind="lecture"] .kind-dot,
-.kind-dot[data-kind="lecture"] {
-  background: var(--lecture);
-}
-
-.kind-badge[data-kind="reading"] .kind-dot,
-.kind-dot[data-kind="reading"] {
-  background: var(--reading);
-}
-
 .tag-list {
   display: flex;
   flex-wrap: wrap;
@@ -829,9 +805,6 @@ input[type="radio"] {
 }
 
 .kind-option-name {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
   font-family: var(--font-display);
   font-size: 15px;
   line-height: 1.25;
@@ -901,6 +874,7 @@ input[type="radio"] {
   gap: 8px;
   padding: 10px 12px;
   border: 1px solid var(--border);
+  border-left: 2px solid var(--border-strong);
   border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--foreground);
@@ -912,16 +886,8 @@ input[type="radio"] {
   margin-top: 1px;
 }
 
-.flash-success {
-  border-left: 2px solid var(--success);
-  background: var(--success-soft);
-  color: var(--success);
-}
-
 .flash-error {
-  border-left: 2px solid var(--danger);
-  background: var(--danger-soft);
-  color: var(--danger);
+  border-left-color: var(--foreground);
 }
 
 .entry-head {
