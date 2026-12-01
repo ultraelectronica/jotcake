@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -217,6 +218,16 @@ def save_entry(entry_id: int):
 
 
 def _export_markdown(entry) -> str:
+    updated_at = entry["updated_at"]
+    try:
+        parsed = datetime.fromisoformat(updated_at)
+    except (TypeError, ValueError):
+        updated_date = updated_at[:10]
+    else:
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=timezone.utc)
+        updated_date = parsed.astimezone().date().isoformat()
+
     meta = [f"**{KIND_LABELS[entry['kind']]}**"]
     if entry["tags"]:
         meta.append(f"tags: {entry['tags']}")
@@ -228,7 +239,7 @@ def _export_markdown(entry) -> str:
         "",
         " · ".join(meta),
         "",
-        f"Updated: {entry['updated_at'][:10]}",
+        f"Updated: {updated_date}",
         "",
         "---",
         "",

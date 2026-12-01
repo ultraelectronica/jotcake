@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import io
+import os
 import re
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -387,6 +389,35 @@ class JotcakeAppTests(unittest.TestCase):
 
         self.assertIn("_No notes saved._", body)
         self.assertNotIn(source, body)
+
+    @unittest.skipUnless(hasattr(time, "tzset"), "time.tzset is required")
+    def test_export_shows_the_local_date_of_the_last_save(self):
+        response = self._create(title="Local date", source_text="Some source")
+        entry_id = self._entry_id(response)
+
+        with self.app.app_context():
+            connection = db.get_db()
+            connection.execute(
+                "UPDATE entries SET updated_at = ? WHERE id = ?",
+                ("2026-12-01T23:39:16+00:00", entry_id),
+            )
+            connection.commit()
+
+        original_tz = os.environ.get("TZ")
+        try:
+            os.environ["TZ"] = "Asia/Manila"
+            time.tzset()
+            body = self.client.get(
+                f"/entries/{entry_id}/export.md"
+            ).get_data(as_text=True)
+        finally:
+            if original_tz is None:
+                os.environ.pop("TZ", None)
+            else:
+                os.environ["TZ"] = original_tz
+            time.tzset()
+
+        self.assertIn("Updated: 2026-12-02", body)
 
     # Search
 
