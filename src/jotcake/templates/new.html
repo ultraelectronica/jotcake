@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}New entry · Jotcake{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">New entry</p>
+    <h1>Import source material</h1>
+    <p class="lede">Paste a transcript or article, or upload a UTF-8 <code>.txt</code> or <code>.md</code> file. The original is saved locally before anything else happens.</p>
+  </div>
+</div>
+
+<form class="panel form-panel" method="post" action="{{ url_for('main.create_entry') }}" enctype="multipart/form-data">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <div class="field-grid">
+    <div class="field">
+      <label for="kind">Kind</label>
+      <select id="kind" name="kind">
+        {% for value, label in kinds.items() %}
+          <option value="{{ value }}" {% if form["kind"] == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="title">Title <span class="optional">optional when uploading a file</span></label>
+      <input id="title" name="title" type="text" maxlength="300" value="{{ form['title'] }}" placeholder="Weekly team sync">
+    </div>
+  </div>
+
+  <div class="field-grid">
+    <div class="field">
+      <label for="tags">Tags <span class="optional">comma-separated</span></label>
+      <input id="tags" name="tags" type="text" maxlength="500" value="{{ form['tags'] }}" placeholder="team, planning">
+    </div>
+    <div class="field">
+      <label for="source_url">Source URL <span class="optional">saved as a reference only</span></label>
+      <input id="source_url" name="source_url" type="url" maxlength="2000" value="{{ form['source_url'] }}" placeholder="https://example.com/article">
+    </div>
+  </div>
+
+  <fieldset class="source-fieldset">
+    <legend>Source</legend>
+    <div class="field">
+      <label for="source_text">Paste text</label>
+      <textarea id="source_text" name="source_text" rows="16" placeholder="Paste the transcript or article here.">{{ form["source_text"] }}</textarea>
+    </div>
+    <div class="field file-field">
+      <label for="source_file">Or upload a file</label>
+      <input id="source_file" name="source_file" type="file" accept=".txt,.md,text/plain,text/markdown">
+      <p class="fineprint">UTF-8 only. Use either pasted text or a file, not both.</p>
+    </div>
+    <p class="fineprint">Up to {{ "{:,}".format(max_source_chars) }} characters. The source is saved as plain text.</p>
+  </fieldset>
+
+  <div class="form-actions">
+    <button class="button" type="submit">Save entry</button>
+    <a class="button ghost" href="{{ url_for('main.index') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

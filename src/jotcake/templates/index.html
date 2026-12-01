@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Library · Jotcake{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Library</p>
+    <h1>Your notes</h1>
+    <p class="lede">Search titles, tags, source text, and saved notes.</p>
+  </div>
+  <a class="button" href="{{ url_for('main.new_entry') }}">Import source</a>
+</div>
+
+<form class="search-bar" method="get" action="{{ url_for('main.index') }}" role="search">
+  <label class="sr-only" for="q">Search the library</label>
+  <input id="q" name="q" type="search" value="{{ query }}" placeholder="Search everything" autocomplete="off">
+  <button class="button" type="submit">Search</button>
+  {% if query %}<a class="clear-link" href="{{ url_for('main.index') }}">Clear</a>{% endif %}
+</form>
+
+{% if query %}
+  <p class="result-count">{{ entries|length }} result{% if entries|length != 1 %}s{% endif %} for &ldquo;{{ query }}&rdquo;</p>
+{% endif %}
+
+{% if entries %}
+  <ul class="entry-list">
+    {% for entry in entries %}
+      <li class="entry-card">
+        <div class="entry-card-main">
+          <a class="entry-title" href="{{ url_for('main.view_entry', entry_id=entry.id) }}">{{ entry.title }}</a>
+          <div class="entry-meta">
+            <span class="badge">{{ kind_labels[entry.kind] }}</span>
+            <span>Updated {{ entry.updated_at|localtime }}</span>
+          </div>
+          {% if entry.tags %}
+            <ul class="tag-list" aria-label="Tags">
+              {% for tag in entry.tags.split(',') if tag.strip() %}
+                <li>{{ tag.strip() }}</li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+        </div>
+        <a class="entry-open" href="{{ url_for('main.view_entry', entry_id=entry.id) }}" aria-label="Open {{ entry.title }}">Open</a>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <section class="empty-state">
+    {% if query %}
+      <h2>No matches</h2>
+      <p>Try a shorter phrase, or search a tag or title.</p>
+      <a class="button secondary" href="{{ url_for('main.index') }}">Show all entries</a>
+    {% else %}
+      <h2>The library is empty</h2>
+      <p>Import a transcript, lecture notes, or article to start your first entry.</p>
+      <a class="button" href="{{ url_for('main.new_entry') }}">Import source</a>
+    {% endif %}
+  </section>
+{% endif %}
+{% endblock %}

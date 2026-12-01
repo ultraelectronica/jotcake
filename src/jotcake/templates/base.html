@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Jotcake{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="{{ url_for('main.index') }}">
+      <span class="brand-mark" aria-hidden="true">J</span>
+      <span>Jotcake</span>
+    </a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="{{ url_for('main.index') }}">Library</a>
+      <a class="nav-new" href="{{ url_for('main.new_entry') }}">New entry</a>
+    </nav>
+  </header>
+
+  <main id="main" class="page">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <ul class="flashes" aria-label="Messages">
+          {% for category, message in messages %}
+            <li class="flash flash-{{ category }}">{{ message }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <p>Jotcake runs locally. Your notes stay on this computer.</p>
+  </footer>
+</body>
+</html>

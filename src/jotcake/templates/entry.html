@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}{{ entry.title }} · Jotcake{% endblock %}
+
+{% block content %}
+<div class="page-head entry-head">
+  <div>
+    <p class="eyebrow">{{ kind_labels[entry.kind] }}</p>
+    <h1>{{ entry.title }}</h1>
+    <p class="fineprint">Imported {{ entry.created_at|localtime }} · Updated {{ entry.updated_at|localtime }}</p>
+  </div>
+  <div class="head-actions">
+    <a class="button secondary" href="{{ url_for('main.export_entry', entry_id=entry.id) }}">Download .md</a>
+    <a class="button ghost" href="{{ url_for('main.index') }}">Library</a>
+  </div>
+</div>
+
+<div class="workspace">
+  <section class="panel source-panel" aria-labelledby="source-heading">
+    <div class="panel-head">
+      <h2 id="source-heading">Source</h2>
+      <span class="fineprint">Read only</span>
+    </div>
+    {% if entry.source_url %}
+      <p class="source-url"><a href="{{ entry.source_url }}" target="_blank" rel="noopener noreferrer">{{ entry.source_url }}</a></p>
+    {% endif %}
+    <pre class="source-text">{{ entry.source_text }}</pre>
+  </section>
+
+  <section class="panel editor-panel" aria-labelledby="notes-heading">
+    <form method="post" action="{{ url_for('main.save_entry', entry_id=entry.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="panel-head">
+        <h2 id="notes-heading">Notes</h2>
+        <span class="fineprint">Markdown</span>
+      </div>
+
+      <div class="field">
+        <label for="title">Title</label>
+        <input id="title" name="title" type="text" maxlength="300" value="{{ form['title'] }}" required>
+      </div>
+
+      <div class="field-grid">
+        <div class="field">
+          <label for="tags">Tags</label>
+          <input id="tags" name="tags" type="text" maxlength="500" value="{{ form['tags'] }}">
+        </div>
+        <div class="field">
+          <label for="source_url">Source URL</label>
+          <input id="source_url" name="source_url" type="url" maxlength="2000" value="{{ form['source_url'] }}">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="notes">Markdown notes</label>
+        <textarea id="notes" name="notes" rows="26" spellcheck="true">{{ form["notes"] }}</textarea>
+        <p class="fineprint">Saving replaces the stored notes. The source on the left is never changed.</p>
+      </div>
+
+      <div class="form-actions">
+        <button class="button" type="submit">Save notes</button>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}
