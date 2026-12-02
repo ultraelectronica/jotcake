@@ -92,3 +92,7 @@ See [PROJECT_PLAN.md](PROJECT_PLAN.md) for the full scope and later phases.
 ## Credits
 
 The interface uses [Questrial](https://github.com/googlefonts/questrial), bundled locally under the SIL Open Font License. The license text is in `src/jotcake/static/fonts/OFL.txt`.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
