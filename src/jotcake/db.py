@@ -50,6 +50,11 @@ def connect(path: str | Path) -> sqlite3.Connection:
     """Open a SQLite connection with row access by column name."""
     connection = sqlite3.connect(str(path), timeout=10)
     connection.row_factory = sqlite3.Row
+    connection.create_function(
+        "casefold",
+        1,
+        lambda value: value.casefold() if value is not None else None,
+    )
     connection.execute("PRAGMA foreign_keys = ON")
     return connection
 
@@ -164,15 +169,15 @@ def get_entry(connection: sqlite3.Connection, entry_id: int) -> sqlite3.Row | No
 def list_entries(connection: sqlite3.Connection, query: str = "") -> list[sqlite3.Row]:
     """List entries newest first, optionally by literal substring match."""
     if query:
-        pattern = f"%{escape_like(query)}%"
+        pattern = f"%{escape_like(query.casefold())}%"
         return connection.execute(
             f"""
             SELECT {_LIST_COLUMNS}
             FROM entries
-            WHERE title LIKE ? ESCAPE '\\'
-               OR tags LIKE ? ESCAPE '\\'
-               OR source_text LIKE ? ESCAPE '\\'
-               OR notes LIKE ? ESCAPE '\\'
+            WHERE casefold(title) LIKE ? ESCAPE '\\'
+               OR casefold(tags) LIKE ? ESCAPE '\\'
+               OR casefold(source_text) LIKE ? ESCAPE '\\'
+               OR casefold(notes) LIKE ? ESCAPE '\\'
             ORDER BY updated_at DESC, id DESC
             """,
             (pattern, pattern, pattern, pattern),

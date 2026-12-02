@@ -567,6 +567,16 @@ class JotcakeAppTests(unittest.TestCase):
 
         self.assertIn("Roadmap", html)
 
+    def test_search_is_case_insensitive_for_unicode(self):
+        self._entry_id(self._create(title="Café notes", source_text="A transcript"))
+
+        for query in ("Café", "café", "CAFÉ"):
+            with self.subTest(query=query):
+                html = self.client.get(
+                    "/", query_string={"q": query}
+                ).get_data(as_text=True)
+                self.assertIn("Café notes", html)
+
     # Write protection and rendering
 
     def test_pages_declare_a_dark_only_color_scheme(self):

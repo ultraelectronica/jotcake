@@ -36,7 +36,7 @@ Phase 1 does not read the ScaleDown key. `.env.example` is a placeholder for the
 - Choose Meeting, Lecture, or Reading. Each kind starts with its own Markdown section scaffold.
 - Add tags and an optional source URL. The URL is saved as a reference and is never fetched.
 - Keep the original source visible while editing and saving notes explicitly.
-- Search titles, tags, source text, and saved notes. Search is a literal substring match, so `%` and `_` are not wildcards.
+- Search titles, tags, source text, and saved notes. Search is a case-insensitive literal substring match, so `%` and `_` are not wildcards.
 - Download saved notes as Markdown. The source transcript is not included in the export.
 
 ## Data location
