@@ -62,13 +62,19 @@ def connect(path: str | Path) -> sqlite3.Connection:
 def init_db(path: str | Path) -> None:
     """Create the database file and schema when missing."""
     database = Path(path)
-    database.parent.mkdir(parents=True, exist_ok=True)
+    existed = database.exists()
+    database.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     connection = connect(database)
     try:
         connection.executescript(SCHEMA)
         connection.commit()
     finally:
         connection.close()
+    if not existed:
+        try:
+            database.chmod(0o600)
+        except OSError:
+            pass
 
 
 def init_app(app) -> None:

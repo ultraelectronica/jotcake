@@ -129,8 +129,19 @@ def create_app(test_config: dict | None = None) -> Flask:
 
     @app.before_request
     def protect_requests():
-        hostname = urlsplit(f"//{request.host}").hostname
-        if hostname not in {"127.0.0.1", "localhost"}:
+        try:
+            parsed_host = urlsplit(f"//{request.host}")
+            port = parsed_host.port
+        except ValueError:
+            abort(400, description="Jotcake only accepts local requests.")
+
+        if (
+            parsed_host.hostname not in {"127.0.0.1", "localhost"}
+            or parsed_host.username is not None
+            or parsed_host.password is not None
+            or request.host.endswith(":")
+            or (port is not None and not 1 <= port <= 65535)
+        ):
             abort(400, description="Jotcake only accepts local requests.")
 
         if request.method not in {"POST", "PUT", "PATCH", "DELETE"}:
@@ -138,8 +149,14 @@ def create_app(test_config: dict | None = None) -> Flask:
 
         origin = request.headers.get("Origin")
         if origin is not None:
-            parsed = urlsplit(origin)
-            if parsed.scheme not in {"http", "https"} or parsed.netloc != request.host:
+            try:
+                parsed_origin = urlsplit(origin)
+            except ValueError:
+                abort(400, description="Cross-origin request blocked.")
+            if (
+                parsed_origin.scheme not in {"http", "https"}
+                or parsed_origin.netloc != request.host
+            ):
                 abort(400, description="Cross-origin request blocked.")
 
         fetch_site = request.headers.get("Sec-Fetch-Site")

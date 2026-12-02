@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import sqlite3
+import stat
 import tempfile
 import unittest
 from pathlib import Path
@@ -119,6 +120,16 @@ class SchemaTests(unittest.TestCase):
                     )
             finally:
                 connection.close()
+
+    @unittest.skipUnless(os.name == "posix", "POSIX file modes are required")
+    def test_new_database_is_owner_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "private" / "jotcake.sqlite3"
+
+            db.init_db(path)
+
+            self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
+            self.assertEqual(stat.S_IMODE(path.parent.stat().st_mode), 0o700)
 
 
 if __name__ == "__main__":

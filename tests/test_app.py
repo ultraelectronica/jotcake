@@ -647,11 +647,50 @@ class JotcakeAppTests(unittest.TestCase):
             "The library is empty", self.client.get("/").get_data(as_text=True)
         )
 
+    def test_malformed_origin_is_rejected_without_a_server_error(self):
+        token = self._csrf(self.client, "/entries/new")
+
+        response = self.client.post(
+            "/entries",
+            data={
+                "csrf_token": token,
+                "kind": "meeting",
+                "title": "Malformed origin",
+                "source_text": "Should not be stored.",
+            },
+            headers={"Origin": "http://[::1"},
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn(
+            "Cross-origin request blocked.",
+            response.get_data(as_text=True),
+        )
+        self.assertIn(
+            "The library is empty", self.client.get("/").get_data(as_text=True)
+        )
+
     def test_untrusted_host_is_rejected(self):
         response = self.client.get("/", headers={"Host": "evil.example"})
 
         self.assertEqual(response.status_code, 400)
         self.assertIn("only accepts local requests", response.get_data(as_text=True))
+
+    def test_malformed_local_hosts_are_rejected(self):
+        for host in (
+            "127.0.0.1:8765.evil.example",
+            "127.0.0.1:99999",
+            "127.0.0.1:",
+            "127.0.0.1:8765@evil.example",
+        ):
+            with self.subTest(host=host):
+                response = self.client.get("/", headers={"Host": host})
+
+                self.assertEqual(response.status_code, 400)
+                self.assertIn(
+                    "only accepts local requests",
+                    response.get_data(as_text=True),
+                )
 
     def test_security_headers_are_set(self):
         response = self.client.get("/")

@@ -61,6 +61,15 @@ JOTCAKE_DB=/path/to/my-notes.sqlite3 uv run jotcake
 
 To back up the library, stop Jotcake and copy `jotcake.sqlite3` somewhere safe. The database is not encrypted, and any copy is only as private as the place you put it.
 
+New database files and their folder are created owner-only (`0600` and `0700`) where the operating system supports it. Existing files keep their current permissions.
+
+To restrict an existing library on a POSIX system:
+
+```sh
+chmod 700 ~/.local/share/jotcake
+chmod 600 ~/.local/share/jotcake/jotcake.sqlite3
+```
+
 ## Tests
 
 ```sh
@@ -73,6 +82,7 @@ Tests use temporary SQLite files and Flask's test client. They do not need a key
 
 - Importing and saving are local. Nothing is uploaded on page load, import, or save.
 - Jotcake does not fetch source URLs.
+- Jotcake has no login. Run it only on a computer you control; any local user or process that can reach the port can read or change the library.
 - Source and notes are capped at 1,000,000 characters by default. Set `JOTCAKE_MAX_SOURCE_CHARS` or `JOTCAKE_MAX_NOTES_CHARS` to change the limits.
 - Pages and writes are same-origin only, with a CSRF token on forms.
 - Only import material you are allowed to send to an external service later, since Phase 2 will send a source only when you press its generate button.
