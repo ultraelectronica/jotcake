@@ -926,9 +926,9 @@ input[type="radio"] {
   top: calc(var(--header-height) + 20px);
   display: flex;
   flex-direction: column;
-  /* Keep the panel shorter than the notes column so sticky positioning has
-     room to move while the page scrolls. The 320px reserve covers the entry
-     heading, page padding, and footer. */
+  /* Cap the panel so sticky positioning has room to move when the page
+     scrolls. The 320px reserve covers the entry heading, page padding, and
+     footer. */
   max-height: max(260px, calc(100dvh - var(--header-height) - 320px));
   overflow: hidden;
 }
